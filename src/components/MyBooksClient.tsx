@@ -11,10 +11,10 @@ import {
   PackageOpen,
   RefreshCw,
 } from "lucide-react";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useI18n } from "@/lib/i18n";
 import { formatRM } from "@/lib/format";
-import { FALLBACK_BOOK_IMAGE } from "@/lib/constraints";
 
 export interface MyBookRow {
   id: string;
@@ -127,8 +127,8 @@ export function MyBooksClient({ books }: { books: MyBookRow[] }) {
             }`}
           >
             <div className="flex flex-col gap-4 sm:flex-row">
-              <img
-                src={book.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+              <BookCoverImage
+                src={book.conditionPhotoUrl}
                 alt={book.title}
                 className="h-28 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
               />

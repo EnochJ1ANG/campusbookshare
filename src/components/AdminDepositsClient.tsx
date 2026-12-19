@@ -213,17 +213,17 @@ export function AdminDepositsClient({
       {/* Deposits Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] text-left text-xs">
+          <table className="w-full min-w-[960px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-3">{t("common.refId")}</th>
-                <th className="px-4 py-3">{t("common.borrower")}</th>
-                <th className="px-4 py-3">{t("home.colCopyBook")}</th>
-                <th className="px-4 py-3 text-right">{t("credit.colBaseDiscount")}</th>
-                <th className="px-4 py-3 text-right">{t("credit.colPayable")}</th>
-                <th className="px-4 py-3">{t("common.status")}</th>
-                <th className="px-4 py-3">{t("common.notes")}</th>
-                <th className="px-5 py-3">{t("common.actions")}</th>
+                <th className="whitespace-nowrap px-5 py-3">{t("common.refId")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("common.borrower")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("home.colCopyBook")}</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">{t("credit.colBaseDiscount")}</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">{t("credit.colPayable")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("common.status")}</th>
+                <th className="min-w-[200px] whitespace-nowrap px-4 py-3">{t("common.notes")}</th>
+                <th className="whitespace-nowrap px-5 py-3">{t("common.actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -260,16 +260,16 @@ export function AdminDepositsClient({
                   <td className="whitespace-nowrap px-4 py-3.5 text-right text-sm font-bold tabular-nums text-slate-900">
                     {formatRM(dep.amountSen)}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="whitespace-nowrap px-4 py-3.5">
                     <StatusBadge status={dep.status} />
                   </td>
-                  <td className="max-w-[220px] px-4 py-3.5 text-slate-600">
+                  <td className="min-w-[200px] max-w-[260px] px-4 py-3.5 text-slate-600">
                     <p>{dep.notes ?? "—"}</p>
                     <p className="mt-0.5 text-[10px] text-slate-400">
                       {fmtDateTime(dep.updatedAt)}
                     </p>
                   </td>
-                  <td className="px-5 py-3.5 space-y-1.5">
+                  <td className="whitespace-nowrap px-5 py-3.5 space-y-1.5">
                     {dep.status === "REQUIRED" && (
                       <button
                         type="button"
@@ -277,7 +277,7 @@ export function AdminDepositsClient({
                         onClick={() =>
                           void runDepositAction(dep.id, { action: "CONFIRM" })
                         }
-                        className="w-full rounded-md bg-teal-600 px-2.5 py-1 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                        className="w-full whitespace-nowrap rounded-md bg-teal-600 px-3 py-1.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
                       >
                         {t("dep.confirmBtn")}
                       </button>
@@ -290,7 +290,7 @@ export function AdminDepositsClient({
                         onClick={() =>
                           void runDepositAction(dep.id, { action: "PROCESS_REFUND" })
                         }
-                        className="w-full rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="w-full whitespace-nowrap rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                       >
                         {t("dep.refundBtn")}
                       </button>
@@ -311,15 +311,15 @@ export function AdminDepositsClient({
                               : "KEEP"
                           );
                         }}
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-md border border-purple-300 bg-purple-50 px-2.5 py-1 font-semibold text-purple-800 hover:bg-purple-100"
+                        className="inline-flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-md border border-purple-300 bg-purple-50 px-3 py-1.5 font-semibold text-purple-800 hover:bg-purple-100"
                       >
-                        <Scale className="h-3 w-3" />
+                        <Scale className="h-3 w-3 shrink-0" />
                         {t("dep.resolveBtn")}
                       </button>
                     )}
 
                     {dep.status === "REFUNDED" && (
-                      <span className="text-[11px] text-slate-400">
+                      <span className="whitespace-nowrap text-[11px] text-slate-400">
                         {t("common.completed")}
                       </span>
                     )}
@@ -328,7 +328,7 @@ export function AdminDepositsClient({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={8} className="px-5 py-8 text-center text-slate-500">
                     {t("dep.noMatches")}
                   </td>
                 </tr>

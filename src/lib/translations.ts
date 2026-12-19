@@ -1118,8 +1118,8 @@ export const TRANSLATIONS = {
   "users.restrictedListLabel": { en: "Restricted List:", zh: "受限名单：" },
   "users.yesInternal": { en: "YES (Internal)", zh: "是（内部名单）" },
   "users.reasonPlaceholder": {
-    en: "Reason (required for restricted list)...",
-    zh: "原因（加入受限名单时必填）...",
+    en: "Restriction reason...",
+    zh: "受限原因...",
   },
   "users.apply7d": { en: "Apply 7-Day Restriction", zh: "应用 7 天限制" },
   "users.apply7dTitle": {

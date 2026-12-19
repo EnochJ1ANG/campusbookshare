@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Upload,
 } from "lucide-react";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import {
   BOOK_CATEGORIES,
   FALLBACK_BOOK_IMAGE,
@@ -488,7 +489,7 @@ export function SubmitBookForm() {
             <p className="text-xs font-semibold text-slate-700">
               {t("sub.photoTitle")}
             </p>
-            <img
+            <BookCoverImage
               src={photoUrl}
               alt={t("sub.photoTitle")}
               className="aspect-[3/4] w-full rounded-lg border border-slate-200 bg-white object-cover"

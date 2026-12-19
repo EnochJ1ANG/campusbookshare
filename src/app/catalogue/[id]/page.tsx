@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { checkBorrowingEligibility } from "@/lib/eligibility";
 import { calculateDiscountedDeposit } from "@/lib/credit";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { CreditTierBadge } from "@/components/CreditTierBadge";
 import { QrCodeBadge } from "@/components/QrCodeBadge";
 import { AskOwnerButton } from "@/components/AskOwnerButton";
@@ -18,7 +19,6 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { T, TCategory, TConditionGrade, TDate } from "@/lib/i18n";
 import { formatRM } from "@/lib/format";
 import {
-  FALLBACK_BOOK_IMAGE,
   getIdleDays,
   isBookIdleCandidate,
 } from "@/lib/constraints";
@@ -76,8 +76,8 @@ export default async function BookDetailPage({
         {/* Left: Photo & QR Code */}
         <div className="space-y-4 lg:col-span-4">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
-            <img
-              src={book.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+            <BookCoverImage
+              src={book.conditionPhotoUrl}
               alt={book.title}
               className="aspect-[3/4] w-full rounded-xl border border-slate-100 object-cover"
             />

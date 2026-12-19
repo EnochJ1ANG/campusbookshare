@@ -19,6 +19,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useI18n } from "@/lib/i18n";
 import { formatRM } from "@/lib/format";
 import { compressImageToDataUrl } from "@/lib/image-compress";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { FALLBACK_BOOK_IMAGE } from "@/lib/constraints";
 
 export interface CirculationLoanRow {
@@ -402,7 +403,7 @@ export function AdminCirculationClient({
                               {formatRM(loan.deposit.amountSen)}
                             </p>
                             <p className="font-mono text-[11px] text-slate-500">
-                              {loan.deposit.referenceId} ({tStatus(loan.deposit.status)})
+                              {loan.deposit.referenceId} · {tStatus(loan.deposit.status)}
                             </p>
                           </>
                         )}
@@ -817,8 +818,8 @@ export function AdminCirculationClient({
                 <p className="font-semibold uppercase tracking-wide text-slate-500">
                   {t("circ.intakeCond")}
                 </p>
-                <img
-                  src={inspectingLoan.bookCopy.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+                <BookCoverImage
+                  src={inspectingLoan.bookCopy.conditionPhotoUrl}
                   alt={t("circ.intakeCond")}
                   className="aspect-[4/3] w-full rounded-lg border border-slate-200 bg-white object-cover"
                 />
@@ -831,7 +832,7 @@ export function AdminCirculationClient({
                 <p className="font-semibold uppercase tracking-wide text-emerald-800">
                   {t("circ.returnCond")}
                 </p>
-                <img
+                <BookCoverImage
                   src={returnPhotoUrl}
                   alt={t("circ.returnCond")}
                   className="aspect-[4/3] w-full rounded-lg border border-emerald-200 bg-white object-cover"

@@ -663,7 +663,7 @@ export function AdminInventoryClient({
                             </p>
                             {l.deposit && (
                               <p className="mt-0.5 text-slate-600">
-                                {t("common.deposit")}: {l.deposit.referenceId} ({formatRM(l.deposit.amountSen)} · {tStatus(l.deposit.status)})
+                                {t("common.deposit")}: {l.deposit.referenceId} · {formatRM(l.deposit.amountSen)} · {tStatus(l.deposit.status)}
                               </p>
                             )}
                           </div>

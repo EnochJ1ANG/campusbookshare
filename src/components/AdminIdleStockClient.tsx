@@ -131,15 +131,15 @@ export function AdminIdleStockClient({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] text-left text-xs">
+            <table className="w-full min-w-[960px] text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-3">{t("common.bookCopy")}</th>
-                  <th className="px-4 py-3">{t("common.owner")}</th>
-                  <th className="px-4 py-3">{t("idle.colDuration")}</th>
-                  <th className="px-4 py-3">{t("idle.colNotice")}</th>
-                  <th className="px-4 py-3">{t("idle.colConsent")}</th>
-                  <th className="px-5 py-3">{t("common.actions")}</th>
+                  <th className="whitespace-nowrap px-5 py-3">{t("common.bookCopy")}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{t("common.owner")}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colDuration")}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colNotice")}</th>
+                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colConsent")}</th>
+                  <th className="whitespace-nowrap px-5 py-3">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -159,7 +159,7 @@ export function AdminIdleStockClient({
                           {copy.copyId}
                         </Link>
                         <p className="font-medium text-slate-900">{copy.title}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="whitespace-nowrap text-[11px] text-slate-500">
                           {copy.shelfLocation ?? t("common.unassigned")} · {formatRM(copy.approvedValueSen)}
                         </p>
                       </td>
@@ -169,17 +169,17 @@ export function AdminIdleStockClient({
                           {copy.owner.matricNo}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <span className="inline-flex whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
                           {t("common.daysIdle", { n: copy.idleDays })}
                         </span>
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 whitespace-nowrap text-[11px] text-slate-500">
                           {copy.lastLoanedAt
                             ? `${t("cat.lastLoaned")}: ${fmtDate(copy.lastLoanedAt)}`
                             : fmtDate(copy.createdAt)}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         {copy.idleFlaggedAt ? (
                           <div>
                             <p className="font-semibold text-amber-800">
@@ -193,7 +193,7 @@ export function AdminIdleStockClient({
                           <span className="text-slate-400">{t("idle.notFlagged")}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         <p className="font-semibold text-slate-800">
                           {tConsentAction(copy.ownerConsentAction)}
                         </p>
@@ -203,21 +203,21 @@ export function AdminIdleStockClient({
                           </p>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 space-y-1.5">
+                      <td className="whitespace-nowrap px-5 py-3.5 space-y-1.5">
                         <button
                           type="button"
                           disabled={busyId === `flag-${copy.id}`}
                           onClick={() => void flagIdle(copy.id)}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                          className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
                         >
-                          <BellRing className="h-3.5 w-3.5" />
+                          <BellRing className="h-3.5 w-3.5 shrink-0" />
                           {t("idle.flagBtn")}
                         </button>
                         <button
                           type="button"
                           disabled={busyId === `withdraw-${copy.id}`}
                           onClick={() => void withdrawCopy(copy.id)}
-                          className={`w-full rounded-lg border px-3 py-1.5 font-semibold transition ${
+                          className={`w-full whitespace-nowrap rounded-lg border px-3 py-1.5 font-semibold transition ${
                             canWithdraw
                               ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
                               : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"

@@ -256,12 +256,12 @@ export function AdminUsersClient({
           <table className="w-full min-w-[960px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-3">{t("users.colStudent")}</th>
-                <th className="px-4 py-3">{t("credit.colScoreTier")}</th>
-                <th className="px-4 py-3">{t("users.colEligibility")}</th>
-                <th className="px-4 py-3">{t("users.colNoShows")}</th>
-                <th className="px-4 py-3">{t("users.colRestriction")}</th>
-                <th className="px-5 py-3">{t("common.actions")}</th>
+                <th className="whitespace-nowrap px-5 py-3">{t("users.colStudent")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("credit.colScoreTier")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("users.colEligibility")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("users.colNoShows")}</th>
+                <th className="whitespace-nowrap px-4 py-3">{t("users.colRestriction")}</th>
+                <th className="min-w-[230px] whitespace-nowrap px-5 py-3">{t("common.actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -369,7 +369,7 @@ export function AdminUsersClient({
                         </p>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 space-y-2">
+                    <td className="min-w-[230px] px-5 py-3.5 space-y-2">
                       <input
                         type="text"
                         placeholder={t("users.reasonPlaceholder")}
@@ -380,7 +380,7 @@ export function AdminUsersClient({
                             [s.id]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:border-emerald-500 focus:outline-none"
+                        className="w-full min-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:border-emerald-500 focus:outline-none"
                       />
                       <div className="flex flex-wrap gap-1.5">
                         <button

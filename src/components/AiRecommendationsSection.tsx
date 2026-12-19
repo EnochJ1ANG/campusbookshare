@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
-import { FALLBACK_BOOK_IMAGE } from "@/lib/constraints";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { formatRM } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type {
@@ -27,6 +27,7 @@ export function AiRecommendationsSection({
   const { lang, t, tCategory } = useI18n();
   const [seed, setSeed] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadedLang, setLoadedLang] = useState<string | null>(null);
   const [data, setData] = useState<RecommendationsResponse | null>(null);
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export function AiRecommendationsSection({
       .then((json: RecommendationsResponse | null) => {
         if (active && json) {
           setData(json);
+          setLoadedLang(lang);
         }
       })
       .catch(() => {
@@ -55,6 +57,8 @@ export function AiRecommendationsSection({
 
   const items: RecommendedBookItem[] = data?.recommendations ?? [];
   const mode = data?.mode ?? "SMART_ENGINE";
+  const isSwitchingLang = loadedLang !== lang;
+  const showSkeleton = loading || isSwitchingLang;
 
   return (
     <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs space-y-4">
@@ -67,20 +71,24 @@ export function AiRecommendationsSection({
             <h3 className="text-base font-bold text-slate-900">
               {t("ai.sectionTitle")}
             </h3>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                mode === "GEMINI_AI"
-                  ? "border-purple-200 bg-purple-50 text-purple-800"
-                  : "border-teal-200 bg-teal-50 text-teal-800"
-              }`}
-            >
-              {mode === "GEMINI_AI" ? (
-                <Sparkles className="h-3 w-3" />
-              ) : (
-                <Cpu className="h-3 w-3" />
-              )}
-              {mode === "GEMINI_AI" ? t("ai.modeGemini") : t("ai.modeSmart")}
-            </span>
+            {showSkeleton ? (
+              <span className="h-5 w-28 animate-pulse rounded-full bg-slate-200" />
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+                  mode === "GEMINI_AI"
+                    ? "border-purple-200 bg-purple-50 text-purple-800"
+                    : "border-teal-200 bg-teal-50 text-teal-800"
+                }`}
+              >
+                {mode === "GEMINI_AI" ? (
+                  <Sparkles className="h-3 w-3" />
+                ) : (
+                  <Cpu className="h-3 w-3" />
+                )}
+                {mode === "GEMINI_AI" ? t("ai.modeGemini") : t("ai.modeSmart")}
+              </span>
+            )}
           </div>
           <p className="text-xs text-slate-500">
             {isLoggedInStudent ? t("ai.sectionSubtitle") : t("ai.guestSubtitle")}
@@ -149,7 +157,7 @@ export function AiRecommendationsSection({
       )}
 
       {/* Recommendation Cards Grid */}
-      {loading && items.length === 0 ? (
+      {showSkeleton ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div
@@ -170,8 +178,8 @@ export function AiRecommendationsSection({
               className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/40 p-3.5 transition hover:border-emerald-300 hover:bg-white hover:shadow-xs"
             >
               <div className="flex gap-3">
-                <img
-                  src={item.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+                <BookCoverImage
+                  src={item.conditionPhotoUrl}
                   alt={item.title}
                   className="h-20 w-14 shrink-0 rounded-md border border-slate-200 object-cover"
                 />

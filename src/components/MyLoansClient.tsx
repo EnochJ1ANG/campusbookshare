@@ -12,12 +12,12 @@ import {
   MessageSquare,
   XCircle,
 } from "lucide-react";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { CreditTierBadge } from "@/components/CreditTierBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CREDIT_SCORE_MAX, getCreditTierInfo } from "@/lib/credit";
 import { useI18n } from "@/lib/i18n";
 import { formatRM } from "@/lib/format";
-import { FALLBACK_BOOK_IMAGE } from "@/lib/constraints";
 
 export interface StudentLoanRow {
   id: string;
@@ -62,7 +62,7 @@ export function MyLoansClient({
   creditScore: number;
 }) {
   const router = useRouter();
-  const { t, tStatus, tError, fmtDate } = useI18n();
+  const { lang, t, tStatus, tError, fmtDate } = useI18n();
   const creditTier = getCreditTierInfo(creditScore);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [msgBusyId, setMsgBusyId] = useState<string | null>(null);
@@ -264,8 +264,8 @@ export function MyLoansClient({
                 key={loan.id}
                 className="flex flex-col gap-4 rounded-xl border border-sky-200 bg-sky-50/40 p-4 sm:flex-row sm:items-center"
               >
-                <img
-                  src={loan.bookCopy.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+                <BookCoverImage
+                  src={loan.bookCopy.conditionPhotoUrl}
                   alt={loan.bookCopy.title}
                   className="h-24 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
                 />
@@ -298,11 +298,11 @@ export function MyLoansClient({
                         <span className="rounded bg-white px-1.5 py-0.5 font-mono font-bold text-slate-800 border border-sky-200">
                           {loan.deposit.referenceId}
                         </span>{" "}
-                        ({formatRM(loan.deposit.amountSen)}
+                        · {formatRM(loan.deposit.amountSen)}
                         {loan.deposit.discountPercent > 0
                           ? ` · -${loan.deposit.discountPercent}% ${t("val.approvedShort")} ${formatRM(loan.deposit.baseValueSen)}`
                           : ""}{" "}
-                        · {tStatus(loan.deposit.status)})
+                        · {tStatus(loan.deposit.status)}
                       </>
                     )}
                   </p>
@@ -342,7 +342,10 @@ export function MyLoansClient({
             </h3>
             <p className="text-xs text-slate-500">
               {t("myLoans.activeLoansSub")}{" "}
-              <strong className="text-slate-700">{t("myLoans.noRenewals")}.</strong>
+              <strong className="text-slate-700">
+                {t("myLoans.noRenewals")}
+                {lang === "zh" ? "。" : "."}
+              </strong>
             </p>
           </div>
           <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
@@ -366,8 +369,8 @@ export function MyLoansClient({
                       : "border-teal-200 bg-teal-50/40"
                   }`}
                 >
-                  <img
-                    src={loan.bookCopy.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+                  <BookCoverImage
+                    src={loan.bookCopy.conditionPhotoUrl}
                     alt={loan.bookCopy.title}
                     className="h-24 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
                   />
@@ -405,11 +408,11 @@ export function MyLoansClient({
                         <span className="font-mono font-semibold text-slate-800">
                           {loan.deposit.referenceId}
                         </span>{" "}
-                        ({formatRM(loan.deposit.amountSen)}
+                        · {formatRM(loan.deposit.amountSen)}
                         {loan.deposit.discountPercent > 0
                           ? ` · -${loan.deposit.discountPercent}% ${t("val.approvedShort")} ${formatRM(loan.deposit.baseValueSen)}`
                           : ""}{" "}
-                        · {tStatus(loan.deposit.status)})
+                        · {tStatus(loan.deposit.status)}
                       </p>
                     )}
                   </div>
@@ -502,7 +505,7 @@ export function MyLoansClient({
                             {formatRM(loan.deposit.amountSen)}
                           </p>
                           <p className="font-mono text-[11px] text-slate-500">
-                            {loan.deposit.referenceId} ({tStatus(loan.deposit.status)})
+                            {loan.deposit.referenceId} · {tStatus(loan.deposit.status)}
                           </p>
                         </div>
                       ) : (

@@ -2,12 +2,12 @@ import Link from "next/link";
 import { CopyStatus, type Prisma } from "@prisma/client";
 import { ArrowRight, BookPlus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { BookCoverImage } from "@/components/BookCoverImage";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CatalogueFilters } from "@/components/CatalogueFilters";
 import { T, TCategory, TConditionGrade, TDate } from "@/lib/i18n";
 import { formatRM } from "@/lib/format";
 import {
-  FALLBACK_BOOK_IMAGE,
   getIdleDays,
   isBookIdleCandidate,
 } from "@/lib/constraints";
@@ -136,8 +136,8 @@ export default async function CataloguePage({
                 className="group flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-emerald-400 hover:shadow-sm"
               >
                 <div className="flex gap-4">
-                  <img
-                    src={book.conditionPhotoUrl || FALLBACK_BOOK_IMAGE}
+                  <BookCoverImage
+                    src={book.conditionPhotoUrl}
                     alt={book.title}
                     className="h-28 w-20 shrink-0 rounded-lg border border-slate-200 object-cover"
                   />
