@@ -99,12 +99,28 @@ export default async function HomePage() {
               <T k="home.browseBtn" />
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
-            >
-              <T k="home.signInBtn" />
-            </Link>
+            {!currentUser ? (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <T k="home.signInBtn" />
+              </Link>
+            ) : currentUser.role === "ADMIN" ? (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <T k="home.adminDashBtn" />
+              </Link>
+            ) : (
+              <Link
+                href="/submit-book"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <T k="home.submitBookBtn" />
+              </Link>
+            )}
           </div>
         </div>
 

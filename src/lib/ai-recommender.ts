@@ -176,8 +176,14 @@ async function tryGeminiRecommendations(
   candidates: CandidateCopy[],
   lang: Lang
 ): Promise<GeminiPick[] | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || candidates.length === 0) return null;
+  const apiKey = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, "").trim();
+  if (!apiKey) {
+    console.warn(
+      "[Gemini AI] GEMINI_API_KEY is not configured; falling back to SMART_ENGINE."
+    );
+    return null;
+  }
+  if (candidates.length === 0) return null;
 
   const langLabel = lang === "zh" ? "Simplified Chinese (简体中文)" : "English";
   const catalogJson = candidates.map((b) => ({
@@ -212,7 +218,7 @@ async function tryGeminiRecommendations(
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
         },
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -223,19 +229,44 @@ async function tryGeminiRecommendations(
       }
     );
     if (!res.ok) {
-      console.error(`Gemini API returned ${res.status}`);
+      const errorText = await res
+        .text()
+        .catch(() => "<unreadable response body>");
+      console.error(
+        `[Gemini AI] HTTP ${res.status} ${res.statusText} from gemini-2.5-flash:`,
+        errorText
+      );
       return null;
     }
 
     const payload = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: {
+        content?: { parts?: { text?: string; thought?: boolean }[] };
+      }[];
     };
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
+    const parts = payload.candidates?.[0]?.content?.parts ?? [];
+    const nonThoughtText = parts
+      .filter((p) => !p.thought && typeof p.text === "string")
+      .map((p) => p.text)
+      .join("");
+    const rawText = nonThoughtText || parts[0]?.text || "";
+    if (!rawText) {
+      console.error(
+        "[Gemini AI] Empty text payload:",
+        JSON.stringify(payload).slice(0, 500)
+      );
+      return null;
+    }
 
     const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
     const parsed = JSON.parse(cleaned) as unknown;
-    if (!Array.isArray(parsed)) return null;
+    if (!Array.isArray(parsed)) {
+      console.error(
+        "[Gemini AI] Response JSON was not an array:",
+        cleaned.slice(0, 300)
+      );
+      return null;
+    }
 
     const validIds = new Set(candidates.map((c) => c.copyId));
     const seen = new Set<string>();
@@ -259,9 +290,17 @@ async function tryGeminiRecommendations(
       if (out.length >= 4) break;
     }
 
-    return out.length > 0 ? out : null;
+    if (out.length === 0) {
+      console.error(
+        "[Gemini AI] Parsed JSON yielded 0 valid matching copyIds:",
+        cleaned.slice(0, 300)
+      );
+      return null;
+    }
+
+    return out;
   } catch (error) {
-    console.error("Gemini recommendation fallback triggered:", error);
+    console.error("[Gemini AI] Request error, falling back to SMART_ENGINE:", error);
     return null;
   }
 }

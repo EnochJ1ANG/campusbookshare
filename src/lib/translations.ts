@@ -456,6 +456,8 @@ export const TRANSLATIONS = {
   },
   "home.browseBtn": { en: "Browse Catalogue", zh: "浏览图书目录" },
   "home.signInBtn": { en: "Member Sign In", zh: "会员登录" },
+  "home.submitBookBtn": { en: "Submit a Book", zh: "提交共享书籍" },
+  "home.adminDashBtn": { en: "Admin Dashboard", zh: "管理员仪表板" },
   "home.quickSearchPlaceholder": {
     en: "Quick search by title, author, ISBN, or Copy ID...",
     zh: "快速搜索书名、作者、ISBN 或副本编号...",
