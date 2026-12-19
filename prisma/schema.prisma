@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum AppealStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CopyStatus {
+  PENDING_INSPECTION
+  AVAILABLE
+  RESERVED
+  ON_LOAN
+  OVERDUE
+  UNDER_REVIEW
+  WITHDRAWN
+}
+
+enum ConditionGrade {
+  LIKE_NEW
+  GOOD
+  FAIR
+}
+
+enum OwnerConsentAction {
+  NONE
+  RENEW_STORAGE
+  RETRIEVE
+  DONATE
+}
+
+enum LoanStatus {
+  RESERVED
+  EXPIRED
+  ON_LOAN
+  RETURNED
+  OVERDUE
+  ESCALATED
+}
+
+enum DepositStatus {
+  REQUIRED
+  CONFIRMED
+  REFUND_PENDING
+  REFUNDED
+  DISPUTED_SETTLED
+}
+
+enum NotificationType {
+  REMINDER_3D
+  REMINDER_DUE
+  OVERDUE_ALERT
+  IDLE_NOTICE
+  RESTRICTION
+  SYSTEM
+}
+
+enum EmailOutboxType {
+  REMINDER_3D
+  REMINDER_DUE
+  OVERDUE_ALERT
+  IDLE_NOTICE
+}
+
+enum EmailDeliveryMode {
+  LIVE_EMAIL
+  SIMULATED_OUTBOX
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  SIMULATED
+  FAILED
+}
+
+model User {
+  id                String            @id @default(cuid())
+  name              String
+  matricNo          String            @unique
+  email             String            @unique
+  passwordHash      String
+  role               Role              @default(STUDENT)
+  creditScore        Int               @default(100)
+  isCampusVerified   Boolean           @default(false)
+  campusOtpCode      String?
+  campusOtpExpiresAt DateTime?
+  campusVerifiedAt   DateTime?
+  usmSchool          String?
+  major              String?
+  favoriteGenres     String?
+  readingBio         String?
+  noShowCount60d     Int               @default(0)
+  restrictedUntil   DateTime?
+  isRestrictedList  Boolean           @default(false)
+  restrictionReason String?
+  createdAt         DateTime          @default(now())
+
+  appeals           Appeal[]
+  ownedBooks        BookCopy[]        @relation("BookOwner")
+  loans             LoanReservation[] @relation("BookBorrower")
+  deposits          Deposit[]         @relation("DepositBorrower")
+  notifications     Notification[]
+  emailOutbox       EmailOutbox[]
+  auditLogs         AuditLog[]        @relation("AuditActor")
+  threadsAsA        MessageThread[]   @relation("ThreadParticipantA")
+  threadsAsB        MessageThread[]   @relation("ThreadParticipantB")
+  sentMessages      DirectMessage[]   @relation("MessageSender")
+}
+
+model Appeal {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason     String       @db.Text
+  status     AppealStatus @default(PENDING)
+  adminNotes String?
+  createdAt  DateTime     @default(now())
+  reviewedAt DateTime?
+
+  @@index([userId])
+  @@index([status])
+}
+
+model BookCopy {
+  id                 String             @id @default(cuid())
+  copyId             String             @unique
+  ownerId            String
+  owner              User               @relation("BookOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  title              String
+  author             String
+  isbn               String?
+  category           String
+  description            String             @db.Text
+  originalRetailPriceSen Int
+  conditionGrade         ConditionGrade     @default(GOOD)
+  approvedValueSen       Int
+  lengthCm           Float
+  widthCm            Float
+  thicknessCm        Float
+  conditionNotes     String
+  conditionPhotoUrl  String?            @db.Text
+  shelfLocation      String?
+  status             CopyStatus         @default(PENDING_INSPECTION)
+  lastLoanedAt       DateTime?
+  idleFlaggedAt      DateTime?
+  idleNoticeDeadline DateTime?
+  ownerConsentAction OwnerConsentAction @default(NONE)
+  ownerConsentAt     DateTime?
+  createdAt          DateTime           @default(now())
+
+  loans              LoanReservation[]
+  messageThreads     MessageThread[]
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([category])
+}
+
+model LoanReservation {
+  id                      String     @id @default(cuid())
+  copyId                  String
+  bookCopy                BookCopy   @relation(fields: [copyId], references: [id], onDelete: Restrict)
+  borrowerId              String
+  borrower                User       @relation("BookBorrower", fields: [borrowerId], references: [id], onDelete: Restrict)
+  status                  LoanStatus @default(RESERVED)
+  reservedAt              DateTime   @default(now())
+  pickupDeadline          DateTime
+  collectedAt             DateTime?
+  dueDate                 DateTime?
+  returnedAt              DateTime?
+  returnConditionNotes         String?
+  returnConditionPhotoUrl      String?    @db.Text
+  hasDamageDispute             Boolean    @default(false)
+  isUnexcusedNoShow            Boolean    @default(false)
+  matricCardVerifiedOnPickup   Boolean    @default(false)
+  verifiedByAdminId            String?
+
+  deposit                 Deposit?
+  emailOutbox             EmailOutbox[]
+  messageThreads          MessageThread[]
+
+  @@index([copyId])
+  @@index([borrowerId])
+  @@index([status])
+}
+
+model Deposit {
+  id          String          @id @default(cuid())
+  loanId      String          @unique
+  loan        LoanReservation @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  borrowerId  String
+  borrower        User            @relation("DepositBorrower", fields: [borrowerId], references: [id], onDelete: Restrict)
+  baseValueSen    Int
+  discountPercent Int             @default(0)
+  amountSen       Int
+  referenceId String          @unique
+  status      DepositStatus   @default(REQUIRED)
+  notes       String?
+  updatedAt   DateTime        @updatedAt
+
+  @@index([borrowerId])
+  @@index([status])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+}
+
+model EmailOutbox {
+  id           String              @id @default(cuid())
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loanId       String?
+  loan         LoanReservation?    @relation(fields: [loanId], references: [id], onDelete: SetNull)
+  toEmail      String
+  type         EmailOutboxType
+  subject      String
+  bodyText     String              @db.Text
+  deliveryMode EmailDeliveryMode   @default(SIMULATED_OUTBOX)
+  status       EmailDeliveryStatus @default(SIMULATED)
+  createdAt    DateTime            @default(now())
+
+  @@index([userId, createdAt])
+  @@index([loanId, type, createdAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actionType String
+  entityType String
+  entityId   String
+  summary    String
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model MessageThread {
+  id             String           @id @default(cuid())
+  bookCopyId     String?
+  bookCopy       BookCopy?        @relation(fields: [bookCopyId], references: [id], onDelete: SetNull)
+  loanId         String?
+  loan           LoanReservation? @relation(fields: [loanId], references: [id], onDelete: SetNull)
+  participantAId String
+  participantA   User             @relation("ThreadParticipantA", fields: [participantAId], references: [id], onDelete: Cascade)
+  participantBId String
+  participantB   User             @relation("ThreadParticipantB", fields: [participantBId], references: [id], onDelete: Cascade)
+  subject        String
+  updatedAt      DateTime         @updatedAt
+  createdAt      DateTime         @default(now())
+
+  messages       DirectMessage[]
+
+  @@index([participantAId])
+  @@index([participantBId])
+  @@index([bookCopyId])
+  @@index([loanId])
+  @@index([updatedAt])
+}
+
+model DirectMessage {
+  id        String        @id @default(cuid())
+  threadId  String
+  thread    MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  body      String        @db.Text
+  isRead    Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+  @@index([senderId])
+}
