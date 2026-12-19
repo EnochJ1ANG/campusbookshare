@@ -169,6 +169,12 @@ interface GeminiPick {
   reason: string;
 }
 
+const GEMINI_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-4-neon",
+] as const;
+
 async function tryGeminiRecommendations(
   user: AuthUser,
   favoriteGenres: string[],
@@ -209,100 +215,111 @@ async function tryGeminiRecommendations(
     `Each "reason" must be a concise, natural, personalized 1-sentence explanation written in ${langLabel}.`,
   ].join("\n");
 
-  try {
-    const res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.4,
+  const validIds = new Set(candidates.map((c) => c.copyId));
+
+  for (const model of GEMINI_MODELS) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
           },
-        }),
+          signal: AbortSignal.timeout(12000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.4,
+            },
+          }),
+        }
+      );
+      if (!res.ok) {
+        const errorText = await res
+          .text()
+          .catch(() => "<unreadable response body>");
+        console.error(
+          `[Gemini AI] HTTP ${res.status} ${res.statusText} from ${model}:`,
+          errorText
+        );
+        continue;
       }
-    );
-    if (!res.ok) {
-      const errorText = await res
-        .text()
-        .catch(() => "<unreadable response body>");
-      console.error(
-        `[Gemini AI] HTTP ${res.status} ${res.statusText} from gemini-2.5-flash:`,
-        errorText
-      );
-      return null;
+
+      const payload = (await res.json()) as {
+        candidates?: {
+          content?: { parts?: { text?: string; thought?: boolean }[] };
+        }[];
+      };
+      const parts = payload.candidates?.[0]?.content?.parts ?? [];
+      const nonThoughtText = parts
+        .filter((p) => !p.thought && typeof p.text === "string")
+        .map((p) => p.text)
+        .join("");
+      const rawText = nonThoughtText || parts[0]?.text || "";
+      if (!rawText) {
+        console.error(
+          `[Gemini AI] Empty text payload from ${model}:`,
+          JSON.stringify(payload).slice(0, 500)
+        );
+        continue;
+      }
+
+      const cleaned = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/```\s*$/, "")
+        .trim();
+      const parsed = JSON.parse(cleaned) as unknown;
+      if (!Array.isArray(parsed)) {
+        console.error(
+          `[Gemini AI] Response JSON from ${model} was not an array:`,
+          cleaned.slice(0, 300)
+        );
+        continue;
+      }
+
+      const seen = new Set<string>();
+      const out: GeminiPick[] = [];
+
+      for (const item of parsed) {
+        if (!item || typeof item !== "object") continue;
+        const rec = item as Record<string, unknown>;
+        const copyId = typeof rec.copyId === "string" ? rec.copyId.trim() : "";
+        const reason = typeof rec.reason === "string" ? rec.reason.trim() : "";
+        const matchRaw = Number(rec.matchPercent);
+        if (!copyId || !validIds.has(copyId) || seen.has(copyId) || !reason)
+          continue;
+        seen.add(copyId);
+        out.push({
+          copyId,
+          matchPercent: Number.isFinite(matchRaw)
+            ? Math.max(60, Math.min(98, Math.round(matchRaw)))
+            : 85,
+          reason,
+        });
+        if (out.length >= 4) break;
+      }
+
+      if (out.length === 0) {
+        console.error(
+          `[Gemini AI] Parsed JSON from ${model} yielded 0 valid matching copyIds:`,
+          cleaned.slice(0, 300)
+        );
+        continue;
+      }
+
+      return out;
+    } catch (error) {
+      console.error(`[Gemini AI] Request error on ${model}:`, error);
     }
-
-    const payload = (await res.json()) as {
-      candidates?: {
-        content?: { parts?: { text?: string; thought?: boolean }[] };
-      }[];
-    };
-    const parts = payload.candidates?.[0]?.content?.parts ?? [];
-    const nonThoughtText = parts
-      .filter((p) => !p.thought && typeof p.text === "string")
-      .map((p) => p.text)
-      .join("");
-    const rawText = nonThoughtText || parts[0]?.text || "";
-    if (!rawText) {
-      console.error(
-        "[Gemini AI] Empty text payload:",
-        JSON.stringify(payload).slice(0, 500)
-      );
-      return null;
-    }
-
-    const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
-    const parsed = JSON.parse(cleaned) as unknown;
-    if (!Array.isArray(parsed)) {
-      console.error(
-        "[Gemini AI] Response JSON was not an array:",
-        cleaned.slice(0, 300)
-      );
-      return null;
-    }
-
-    const validIds = new Set(candidates.map((c) => c.copyId));
-    const seen = new Set<string>();
-    const out: GeminiPick[] = [];
-
-    for (const item of parsed) {
-      if (!item || typeof item !== "object") continue;
-      const rec = item as Record<string, unknown>;
-      const copyId = typeof rec.copyId === "string" ? rec.copyId.trim() : "";
-      const reason = typeof rec.reason === "string" ? rec.reason.trim() : "";
-      const matchRaw = Number(rec.matchPercent);
-      if (!copyId || !validIds.has(copyId) || seen.has(copyId) || !reason) continue;
-      seen.add(copyId);
-      out.push({
-        copyId,
-        matchPercent: Number.isFinite(matchRaw)
-          ? Math.max(60, Math.min(98, Math.round(matchRaw)))
-          : 85,
-        reason,
-      });
-      if (out.length >= 4) break;
-    }
-
-    if (out.length === 0) {
-      console.error(
-        "[Gemini AI] Parsed JSON yielded 0 valid matching copyIds:",
-        cleaned.slice(0, 300)
-      );
-      return null;
-    }
-
-    return out;
-  } catch (error) {
-    console.error("[Gemini AI] Request error, falling back to SMART_ENGINE:", error);
-    return null;
   }
+
+  console.error(
+    "[Gemini AI] All Gemini models failed; falling back to SMART_ENGINE."
+  );
+  return null;
 }
 
 function scoreAndExplainLocal(
