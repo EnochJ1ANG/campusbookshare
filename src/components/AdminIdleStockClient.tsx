@@ -131,15 +131,15 @@ export function AdminIdleStockClient({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left text-xs">
+            <table className="w-full min-w-max text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="whitespace-nowrap px-5 py-3">{t("common.bookCopy")}</th>
-                  <th className="whitespace-nowrap px-4 py-3">{t("common.owner")}</th>
-                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colDuration")}</th>
-                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colNotice")}</th>
-                  <th className="whitespace-nowrap px-4 py-3">{t("idle.colConsent")}</th>
-                  <th className="whitespace-nowrap px-5 py-3">{t("common.actions")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("common.bookCopy")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("common.owner")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("idle.colDuration")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("idle.colNotice")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("idle.colConsent")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -151,7 +151,7 @@ export function AdminIdleStockClient({
 
                   return (
                     <tr key={copy.id} className="align-top hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5">
+                      <td className="max-w-[240px] whitespace-normal px-3 py-2.5">
                         <Link
                           href={`/catalogue/${copy.id}`}
                           className="font-mono font-semibold text-emerald-700 hover:underline"
@@ -163,13 +163,13 @@ export function AdminIdleStockClient({
                           {copy.shelfLocation ?? t("common.unassigned")} · {formatRM(copy.approvedValueSen)}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-2.5">
                         <p className="font-medium text-slate-800">{copy.owner.name}</p>
                         <p className="text-[11px] text-slate-500">
                           {copy.owner.matricNo}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-2.5">
                         <span className="inline-flex whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
                           {t("common.daysIdle", { n: copy.idleDays })}
                         </span>
@@ -179,7 +179,7 @@ export function AdminIdleStockClient({
                             : fmtDate(copy.createdAt)}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-2.5">
                         {copy.idleFlaggedAt ? (
                           <div>
                             <p className="font-semibold text-amber-800">
@@ -193,7 +193,7 @@ export function AdminIdleStockClient({
                           <span className="text-slate-400">{t("idle.notFlagged")}</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-2.5">
                         <p className="font-semibold text-slate-800">
                           {tConsentAction(copy.ownerConsentAction)}
                         </p>
@@ -203,7 +203,7 @@ export function AdminIdleStockClient({
                           </p>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 space-y-1.5">
+                      <td className="whitespace-nowrap px-3 py-2.5 space-y-1.5">
                         <button
                           type="button"
                           disabled={busyId === `flag-${copy.id}`}

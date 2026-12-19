@@ -213,7 +213,7 @@ export function AdminDepositsClient({
       {/* Deposits Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-xs">
+          <table className="w-full min-w-max text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="whitespace-nowrap px-5 py-3">{t("common.refId")}</th>
@@ -239,7 +239,7 @@ export function AdminDepositsClient({
                     </p>
                     <CreditTierBadge score={dep.borrower.creditScore} showScore />
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="max-w-[220px] px-4 py-3.5">
                     <Link
                       href={`/catalogue/${dep.loan.bookCopy.id}`}
                       className="font-mono font-semibold text-emerald-700 hover:underline"
@@ -263,7 +263,7 @@ export function AdminDepositsClient({
                   <td className="whitespace-nowrap px-4 py-3.5">
                     <StatusBadge status={dep.status} />
                   </td>
-                  <td className="min-w-[200px] max-w-[260px] px-4 py-3.5 text-slate-600">
+                  <td className="min-w-[200px] max-w-[260px] whitespace-normal px-4 py-3.5 text-slate-600">
                     <p>{dep.notes ?? "—"}</p>
                     <p className="mt-0.5 text-[10px] text-slate-400">
                       {fmtDateTime(dep.updatedAt)}

@@ -311,28 +311,28 @@ export default async function HomePage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="whitespace-nowrap px-5 py-3"><T k="home.colCopyBook" /></th>
-                <th className="whitespace-nowrap px-4 py-3"><T k="common.category" /></th>
-                <th className="whitespace-nowrap px-4 py-3"><T k="cat.shelfLocation" /></th>
-                <th className="whitespace-nowrap px-4 py-3"><T k="common.dimensionsShort" /></th>
-                <th className="whitespace-nowrap px-4 py-3 text-right"><T k="common.deposit" /></th>
-                <th className="whitespace-nowrap px-5 py-3"><T k="common.status" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5"><T k="home.colCopyBook" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5"><T k="common.category" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5"><T k="cat.shelfLocation" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5"><T k="common.dimensionsShort" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5 text-right"><T k="common.deposit" /></th>
+                <th className="whitespace-nowrap px-3 py-2.5"><T k="common.status" /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {books.map((book) => (
                 <tr key={book.id} className="transition hover:bg-slate-50/70">
-                  <td className="px-5 py-3">
+                  <td className="px-3 py-2.5">
                     <div className="flex items-center gap-3">
                       <BookCoverImage
                         src={book.conditionPhotoUrl}
                         alt={book.title}
                         className="h-12 w-9 shrink-0 rounded border border-slate-200 object-cover"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 max-w-[250px]">
                         <Link
                           href={`/catalogue/${book.id}`}
                           className="font-mono text-[11px] font-semibold text-emerald-700 hover:underline"
@@ -351,23 +351,23 @@ export default async function HomePage() {
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-700">
                     <TCategory value={book.category} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">
                     {book.shelfLocation ?? (
                       <span className="italic text-slate-400">
                         <T k="common.unassigned" />
                       </span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
+                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-600">
                     {book.lengthCm} × {book.widthCm} × {book.thicknessCm}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-slate-900">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
                     {formatRM(book.approvedValueSen)}
                   </td>
-                  <td className="whitespace-nowrap px-5 py-3">
+                  <td className="whitespace-nowrap px-3 py-2.5">
                     <StatusBadge status={book.status} />
                   </td>
                 </tr>

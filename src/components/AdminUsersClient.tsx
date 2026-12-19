@@ -253,7 +253,7 @@ export function AdminUsersClient({
           <p className="text-xs text-slate-500">{t("users.tableSub")}</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-xs">
+          <table className="w-full min-w-max text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="whitespace-nowrap px-5 py-3">{t("users.colStudent")}</th>
@@ -315,18 +315,18 @@ export function AdminUsersClient({
                         )}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-3.5">
                       <p className="text-sm font-bold text-slate-900">
                         {s.noShowCount60d}
                       </p>
-                      <div className="mt-1.5 flex gap-1.5">
+                      <div className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap">
                         <button
                           type="button"
                           disabled={busyKey === `${s.id}-INCREMENT_NO_SHOW`}
                           onClick={() =>
                             void runRestrictionAction(s.id, "INCREMENT_NO_SHOW")
                           }
-                          className="rounded border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-700 hover:bg-slate-100"
+                          className="shrink-0 whitespace-nowrap rounded border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-700 hover:bg-slate-100"
                         >
                           {t("users.addNoShow")}
                         </button>
@@ -337,14 +337,14 @@ export function AdminUsersClient({
                             onClick={() =>
                               void runRestrictionAction(s.id, "RESET_NO_SHOW")
                             }
-                            className="rounded border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-500 hover:bg-slate-100"
+                            className="shrink-0 whitespace-nowrap rounded border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-500 hover:bg-slate-100"
                           >
                             {t("users.resetNoShow")}
                           </button>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 space-y-1">
+                    <td className="max-w-[240px] whitespace-normal px-4 py-3.5 space-y-1">
                       <p>
                         {t("users.temp7d")}{" "}
                         <span className="font-semibold text-slate-800">
@@ -397,7 +397,7 @@ export function AdminUsersClient({
                           onClick={() =>
                             void runRestrictionAction(s.id, "APPLY_7D_RESTRICTION")
                           }
-                          className="rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="shrink-0 whitespace-nowrap rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {t("users.apply7d")}
                         </button>
@@ -409,7 +409,7 @@ export function AdminUsersClient({
                             onClick={() =>
                               void runRestrictionAction(s.id, "CLEAR_RESTRICTION")
                             }
-                            className="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
+                            className="shrink-0 whitespace-nowrap rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
                           >
                             {t("users.clear7d")}
                           </button>
@@ -423,7 +423,7 @@ export function AdminUsersClient({
                               isRestrictedList: !s.isRestrictedList,
                             })
                           }
-                          className={`rounded-md border px-2.5 py-1 font-semibold ${
+                          className={`shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1 font-semibold ${
                             s.isRestrictedList
                               ? "border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50"
                               : "border-rose-300 bg-white text-rose-700 hover:bg-rose-50"
