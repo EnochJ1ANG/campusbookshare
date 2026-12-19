@@ -3,7 +3,7 @@ import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireApiAuth, setSessionCookie } from "@/lib/auth";
 import { isDemoModeEnabled } from "@/lib/demo-mode";
-import { resetAndSeedDatabase } from "@/lib/seed-data";
+import { seedDemoDatabase } from "@/lib/seed-data";
 
 export async function POST() {
   if (!isDemoModeEnabled()) {
@@ -13,7 +13,7 @@ export async function POST() {
   if (auth.response) return auth.response;
 
   try {
-    const { summary } = await resetAndSeedDatabase(prisma);
+    const { summary } = await seedDemoDatabase(prisma);
 
     // Re-issue cookie for the freshly recreated Admin user so the session stays valid
     const freshAdmin = await prisma.user.findUnique({

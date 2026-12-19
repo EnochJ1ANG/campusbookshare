@@ -50,10 +50,10 @@ export interface SeedSummary {
 /**
  * Idempotently resets and seeds the CampusBookShare database with:
  * - 1 Admin + 3 Students
- * - 12 realistic university books covering all 7 copy statuses
- * - 5 loans + 5 simulated deposits + 1 pending appeal + 5 notifications + 8 audit logs
+ * - 15 realistic university books covering all 7 copy statuses
+ * - Loans, simulated deposits, pending appeal, notifications, messages, email outbox, and audit logs
  */
-export async function resetAndSeedDatabase(
+export async function seedDemoDatabase(
   client: PrismaClient = defaultPrisma
 ): Promise<{ adminId: string; summary: SeedSummary }> {
   // FK-safe reset
@@ -917,3 +917,5 @@ export async function resetAndSeedDatabase(
 
   return { adminId: admin.id, summary };
 }
+
+export const resetAndSeedDatabase = seedDemoDatabase;

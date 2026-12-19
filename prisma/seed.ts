@@ -1,11 +1,11 @@
 import { PrismaClient } from "@prisma/client";
-import { resetAndSeedDatabase } from "../src/lib/seed-data";
+import { seedDemoDatabase } from "../src/lib/seed-data";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Resetting & seeding CampusBookShare database...");
-  const { summary } = await resetAndSeedDatabase(prisma);
+  const { summary } = await seedDemoDatabase(prisma);
   console.log("Seed complete:", summary);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Timer,
   TimerOff,
+  Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -65,6 +66,56 @@ export function AdminDemoToolsClient({
     text: string;
   } | null>(null);
 
+  useEffect(() => {
+    setSelectedReservedId((prev) =>
+      reservedLoans.some((item) => item.id === prev)
+        ? prev
+        : reservedLoans[0]?.id ?? ""
+    );
+  }, [reservedLoans]);
+
+  useEffect(() => {
+    setSelectedOnLoanId((prev) =>
+      onLoanRecords.some((item) => item.id === prev)
+        ? prev
+        : onLoanRecords[0]?.id ?? ""
+    );
+  }, [onLoanRecords]);
+
+  useEffect(() => {
+    setSelectedAvailableId((prev) =>
+      availableBooks.some((item) => item.id === prev)
+        ? prev
+        : availableBooks[0]?.id ?? ""
+    );
+  }, [availableBooks]);
+
+  async function handleClearEmpty() {
+    if (!window.confirm(t("demo.clearConfirm"))) {
+      return;
+    }
+    setBusyKey("clear");
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/demo/clear-empty", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text: tError(data.error ?? "Unable to clear database to empty state."),
+        });
+        return;
+      }
+      setFeedback({ type: "ok", text: t("demo.clearSuccess") });
+      window.dispatchEvent(new Event("campusbookshare:unread-updated"));
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", text: tError("Network error") });
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
   async function handleReset() {
     if (!window.confirm(t("demo.resetConfirm"))) {
       return;
@@ -75,13 +126,24 @@ export function AdminDemoToolsClient({
       const res = await fetch("/api/admin/demo/reset", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
-        setFeedback({ type: "error", text: tError(data.error ?? "Database reset failed.") });
+        setFeedback({
+          type: "error",
+          text: tError(
+            data.error ?? "Unable to reset database to clean seed state."
+          ),
+        });
         return;
       }
       setFeedback({
         type: "ok",
-        text: `${tActionType("SYSTEM_SEED")}: ${data.summary.users} / ${data.summary.bookCopies} / ${data.summary.loans} / ${data.summary.deposits}`,
+        text: t("demo.loadSuccess", {
+          users: data.summary.users,
+          books: data.summary.bookCopies,
+          loans: data.summary.loans,
+          deposits: data.summary.deposits,
+        }),
       });
+      window.dispatchEvent(new Event("campusbookshare:unread-updated"));
       router.refresh();
     } catch {
       setFeedback({ type: "error", text: tError("Network error") });
@@ -187,7 +249,7 @@ export function AdminDemoToolsClient({
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* Card 1: Reset Database */}
+        {/* Card 1: Database State Control (Clear Empty / Load Demo Data) */}
         <section className="flex flex-col justify-between rounded-xl border border-rose-200 bg-white p-5 shadow-xs space-y-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-rose-700">
@@ -200,18 +262,40 @@ export function AdminDemoToolsClient({
               {t("demo.card1Desc")}
             </p>
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-            <Link href="/admin" className="text-xs font-semibold text-slate-500 hover:underline">
-              {t("demo.checkKpis")}
-            </Link>
-            <button
-              type="button"
-              disabled={busyKey !== null}
-              onClick={() => void handleReset()}
-              className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-            >
-              {busyKey === "reset" ? t("demo.resetting") : t("demo.card1Btn")}
-            </button>
+          <div className="flex flex-col gap-3 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={busyKey !== null}
+                onClick={() => void handleClearEmpty()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {busyKey === "clear"
+                    ? t("demo.clearing")
+                    : t("demo.clearEmptyBtn")}
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={busyKey !== null}
+                onClick={() => void handleReset()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {busyKey === "reset"
+                    ? t("demo.resetting")
+                    : t("demo.card1Btn")}
+                </span>
+              </button>
+            </div>
+            <div className="flex items-center justify-end">
+              <Link href="/admin" className="text-xs font-semibold text-slate-500 hover:underline">
+                {t("demo.checkKpis")}
+              </Link>
+            </div>
           </div>
         </section>
 

@@ -215,6 +215,8 @@ export const ELIGIBILITY_REASON_LABELS: Record<string, DictEntry> = {
 
 // Pattern-based mapping for backend API / validation error strings when lang === "zh"
 const API_ERROR_PATTERNS_ZH: [RegExp, string][] = [
+  [/Unable to clear database to empty state/i, "无法清空数据库至初始空库。"],
+  [/Unable to reset database to clean seed state/i, "无法重新导入完整演示数据集。"],
   [/Student email must end with @student\.usm\.my/i, "学生邮箱必须以 @student.usm.my 结尾。"],
   [/Please enter the 6-digit OTP code/i, "请输入 6 位数字验证码。"],
   [/OTP code has expired/i, "验证码已过期，请重新发送模拟 OTP。"],
@@ -1310,21 +1312,38 @@ export const TRANSLATIONS = {
     zh: "仅限评估与汇报演示使用：此工具栏可快进时间规则（取书超时、逾期、90天闲置）并安全重置演示数据库。所有模拟操作在审计日志中均带有 [DEMO] 标记。",
   },
   "demo.card1Title": {
-    en: "1. Reset Database to Clean Seed State",
-    zh: "1. 重置数据库至初始演示状态",
+    en: "1. Database Control (Empty vs. Demo Data)",
+    zh: "1. 数据库状态切换（空库 / 演示数据）",
   },
   "demo.card1Desc": {
-    en: "Wipes test mutations and safely re-seeds the 4 demo accounts, 12 books covering all 7 statuses, 5 loans, 5 simulated deposits, pending appeal, notifications, messages, and audit trail. Keeps your Admin session active.",
-    zh: "清除测试变更并安全重置为 4 个演示账户、12 本图书（含全部 7 种状态）、5 笔借阅、5 笔模拟押金、待审申诉、通知、站内会话与审计日志，同时保持管理员登录状态。",
+    en: "Toggle cleanly between an empty clean-slate database (0 books, 0 loans, Admin kept signed in) and the full seeded demo dataset (3 students, 15 books, loans, deposits, messages & email logs).",
+    zh: "在初始空库（0 图书、0 借阅，保留管理员登录）与完整演示数据集（3 名学生、15 本图书、借阅、押金、消息及邮件日志）之间一键切换。",
   },
   "demo.card1Btn": {
-    en: "Reset Database to Clean Seed State",
-    zh: "重置数据库至初始演示状态",
+    en: "Load / Reset Demo Data",
+    zh: "一键导入演示数据",
   },
-  "demo.resetting": { en: "Resetting...", zh: "重置中..." },
+  "demo.clearEmptyBtn": {
+    en: "Clear to Empty (0 Data)",
+    zh: "清空为初始空库（0 数据）",
+  },
+  "demo.clearing": { en: "Clearing...", zh: "清空中..." },
+  "demo.resetting": { en: "Loading...", zh: "导入中..." },
   "demo.resetConfirm": {
-    en: "Reset the entire SQLite database back to the clean seeded state? Your Admin session will remain signed in.",
-    zh: "确定将 SQLite 数据库重置为初始演示状态吗？管理员登录状态将保持有效。",
+    en: "Load/reset the database to the full seeded demo dataset? Your Admin session will remain signed in.",
+    zh: "确定重新导入完整演示数据集吗？管理员登录状态将保持有效。",
+  },
+  "demo.clearConfirm": {
+    en: "Clear all student accounts, books, loans, deposits, appeals, messages, notifications, and logs to an empty clean-slate database (0 data)? Your Admin account will remain signed in.",
+    zh: "确定清空所有学生账户、图书、借阅、押金、申诉、消息、通知与日志，恢复为 0 数据的初始空库吗？管理员账户将保留并保持登录。",
+  },
+  "demo.clearSuccess": {
+    en: "Database cleared to empty clean-slate state (0 books, 0 loans). Admin account kept signed in.",
+    zh: "数据库已清空为初始空库（0 图书、0 借阅），管理员登录状态保持有效。",
+  },
+  "demo.loadSuccess": {
+    en: "Demo data loaded: {users} users, {books} books, {loans} loans, {deposits} deposits.",
+    zh: "演示数据已导入：{users} 位用户、{books} 本图书、{loans} 笔借阅、{deposits} 笔模拟押金。",
   },
   "demo.checkKpis": { en: "Check Dashboard KPIs →", zh: "查看仪表板指标 →" },
   "demo.card2Title": {
